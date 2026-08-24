@@ -1,0 +1,19 @@
+{
+  "train_size": 800,
+  "val_size": 100,
+  "test_size": 100,
+  "class_distribution": {
+    "train": {
+      "class_a": 400,
+      "class_b": 400
+    },
+    "val": {
+      "class_a": 50,
+      "class_b": 50
+    },
+    "test": {
+      "class_a": 50,
+      "class_b": 50
+    }
+  }
+}

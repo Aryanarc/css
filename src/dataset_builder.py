@@ -5,6 +5,7 @@ from sklearn.model_selection import train_test_split
 from pathlib import Path
 import json
 import hashlib
+from tqdm import tqdm
 
 class DatasetBuilder:
     def __init__(self, base_dir='data/'):
@@ -24,8 +25,6 @@ class DatasetBuilder:
     def build_dataset(self, class_a_images, class_b_images, seed=42):
         """
         Build dataset with 80/10/10 split
-        class_a_images: list of image paths for Class A
-        class_b_images: list of image paths for Class B
         """
         # Generate labels
         class_a_labels = [0] * len(class_a_images)
@@ -67,13 +66,15 @@ class DatasetBuilder:
     
     def _copy_files(self, images, labels, target_dir):
         """Copy images to target directory with proper class folders"""
-        for img_path, label in zip(images, labels):
-            class_name = 'class_a' if label == 0 else 'class_b'
-            dest_dir = target_dir / class_name
-            dest_path = dest_dir / Path(img_path).name
-            
-            # Copy file
-            shutil.copy2(img_path, dest_path)
+        for img_path, label in tqdm(zip(images, labels), total=len(images), desc=f"Copying to {target_dir.name}"):
+            try:
+                class_name = 'class_a' if label == 0 else 'class_b'
+                dest_dir = target_dir / class_name
+                dest_path = dest_dir / Path(img_path).name
+                
+                shutil.copy2(img_path, dest_path)
+            except Exception as e:
+                print(f"Warning: Could not copy {img_path}: {e}")
     
     def _save_metadata(self, X_train, y_train, X_val, y_val, X_test, y_test):
         """Save dataset metadata"""
@@ -102,7 +103,10 @@ def create_dataset_hash(dataset_dir):
         for file in sorted(files):
             if file.endswith(('.png', '.jpg', '.jpeg')):
                 file_path = os.path.join(root, file)
-                with open(file_path, 'rb') as f:
-                    hash_sha256.update(f.read())
+                try:
+                    with open(file_path, 'rb') as f:
+                        hash_sha256.update(f.read())
+                except Exception as e:
+                    print(f"Warning: Could not hash {file_path}: {e}")
     
     return hash_sha256.hexdigest()
