@@ -1,0 +1,15 @@
+{
+  "image_size": 128,
+  "epochs": 30,
+  "batch_size": 32,
+  "test_accuracy": 0.7699999809265137,
+  "num_train_samples": 800,
+  "num_val_samples": 100,
+  "num_test_samples": 100,
+  "class_distribution": {
+    "train": {
+      "class_a": 400,
+      "class_b": 400
+    }
+  }
+}
